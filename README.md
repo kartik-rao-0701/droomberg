@@ -4,7 +4,7 @@
 
 Hypothetical Bloomberg is a desk-side control surface for automated trading, with a hardware kill path and an FPGA pre-trade risk gate. Designed from the ground up: power, board, chip logic, HAL and firmware.
 
-> **Status: planning.** Nothing has been built or measured yet. This repository holds the plan only. Finished work will be added as each phase is completed.
+> **Status: planning.** Nothing has been built or measured yet. This repository holds the plan and an empty folder structure. Finished work will be added as each phase is completed.
 >
 > Hypothetical Bloomberg is an independent project. It is not affiliated with or endorsed by Bloomberg L.P.
 
@@ -85,6 +85,25 @@ Firmware comes first, then the HAL, then the chip. Firmware is developed against
 | **8. Custom chip (optional)** | Small open-source ASIC of the kill and risk block | Fabricated silicon tested against the same test suite |
 
 The register map is fixed in phase 1, because firmware, HAL and chip logic all depend on it.
+
+## Repository layout
+
+The folders are placeholders for now. Each one says what will go there.
+
+| Folder | Phase | Contents |
+|---|---|---|
+| [`docs/`](docs/) | 1 | System requirements, fault list, interfaces and register map. |
+| [`docs/images/`](docs/images/) | all | Hero image, block diagrams, photos and measurement plots. |
+| [`firmware/`](firmware/) | 2 | Control scanning, state machine, health monitoring and fault logging. |
+| [`hal/`](hal/) | 3 | The layer between firmware and hardware registers. The same firmware runs on the simulated chip and on a real board. |
+| [`rtl/`](rtl/) | 4 | Kill latch, risk checks, order gate and timestamps. Selected finished modules only. |
+| [`sim/`](sim/) | 2 and 4 | Simulated chip, test benches, fault injection and formal checks. |
+| [`fpga/`](fpga/) | 5 | Development board setup, constraints and build notes. |
+| [`power/`](power/) | 6 | Power budget, sequencing, Infineon part selection and bench test results. |
+| [`pcb/`](pcb/) | 6 | Board overview, renders and bring-up notes. Full board sources remain private. |
+| [`enclosure/`](enclosure/) | 7 | Machined body, key layout, knobs and cooling. |
+| [`asic/`](asic/) | 8 | Small open-source ASIC of the kill and risk block. |
+| [`measurements/`](measurements/) | 5 onwards | Latency, power and thermal results, each with its test setup and full distribution. |
 
 ## What will be measured
 
