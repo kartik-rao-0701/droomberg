@@ -1,8 +1,8 @@
 # Enclosure
 
 **Phase:** 7  
-**Status:** planned, nothing published yet
+**Status:** design stage, renders only
 
-Machined body, key layout, knobs and cooling.
+Stackable machined body, cartridge bays, link and cooling.
 
 See the [project plan](../README.md).

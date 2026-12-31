@@ -1,8 +1,8 @@
 # Images
 
 **Phase:** all  
-**Status:** planned, nothing published yet
+**Status:** hero image and 3D renders published
 
-Hero image, block diagrams, photos and measurement plots.
+Hero image, renders, block diagrams, photos and measurement plots.
 
 See the [project plan](../../README.md).
