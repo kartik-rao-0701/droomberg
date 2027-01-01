@@ -1,4 +1,4 @@
-![Droomberg: low-latency trading terminal, designed from the silicon up](docs/images/droomberg-hero-3d.png)
+![Droomberg: people and AI trade side by side. Designed from the silicon up.](docs/images/droomberg-hero-3d.png)
 
 # Droomberg
 
