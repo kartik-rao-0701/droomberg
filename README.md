@@ -78,6 +78,35 @@ The cartridges are custom parts designed for these bays:
 | **DC in** | Higher-power input for setups that need more than USB-C |
 | **DC out** | Two outputs that power other machines |
 
+### Blink: the slot behind every cartridge
+
+Blink, short for **b**ay **link**, is the planned Droomberg cartridge slot. It takes PCIe straight from the main board to a chip soldered on the cartridge. There is no standard PCIe card or M.2 stick inside.
+
+```text
+  Main processor -> PCIe switch -> [ Blink ]     -> storage, AI and other PCIe chips
+  Main processor -> FPGA        -> [ Blink Net ] -> fibre, fast uplink, trading network
+  Power cartridge               -> [ Blink Power ] -> main board
+```
+
+| Slot | Where | Carries |
+|---|---|---|
+| **Blink** | General bays, including the link | Four high-speed lanes, clock, reset, control bus and power |
+| **Blink Net** | Network bays | Fast network lanes from the FPGA, so trading traffic always passes the risk checks |
+| **Blink Power** | Bay 1 only | Main power input, through heavier contacts |
+
+The signals stay standard PCIe, so existing chips and drivers can be used. The slot, pin order, shape and latch are Droomberg's own. Each type has its own key, so a cartridge cannot go into the wrong kind of slot.
+
+When a cartridge is pushed in:
+
+1. Ground connects first, then a small standby supply.
+2. The machine reads the cartridge's identity and checks that it is genuine.
+3. Main power turns on through a current-limited switch.
+4. The data lanes turn on last, with access only to the memory that cartridge needs.
+
+A separate hardware line can switch off a bad cartridge without waiting for software.
+
+The first prototype will use an existing high-speed connector with the Blink pin order. Custom contacts come later, once the signals have been measured.
+
 ## The idea
 
 Human traders and AI models share the same desk. Each can trade alone, or they can work together:
@@ -136,12 +165,14 @@ Each machine has ten bays. This is the standard set:
 
 | Bay | Fitted with |
 |---|---|
-| 1 | The link: one permanent spine with flexible sections, inserted into all four machines in a single push. Closed with a cover when a machine is used alone |
-| 2 to 6 | Free, closed with pull-out covers |
-| 7 | Fibre |
-| 8 | Two USB-C ports |
-| 9 | Ethernet |
-| 10 | USB-C power |
+| 1 | Power input. The cartridge pulls out and can be replaced like any other, but this slot has its own shape and heavier contacts, so only a power input cartridge fits |
+| 2 | Ethernet |
+| 3 | Two USB-C ports |
+| 4 | Fibre |
+| 5 to 9 | Free, closed with pull-out covers |
+| 10 | The link: one permanent spine with flexible sections, inserted into all four machines in a single push. Closed with a cover when a machine is used alone. It carries signals, not main power, so it can use any bay from 2 to 10, as long as it is the same bay in every machine |
+
+Bays are counted from the power side, which is on the right when seen from behind. The standard power input is USB-C.
 
 ![Rear of one machine with its cartridges inserted](docs/images/readme/unit-rear.jpg)
 
@@ -189,14 +220,16 @@ These are not settled yet, and each one will be closed in phase 1:
 - **Power input.** Whether one USB-C port, which can carry 240 W at most, is enough for a machine running AI for several traders.
 - **Who may enable live orders.** The method for confirming the operator before orders go live.
 - **Trusting a cartridge.** Swapping one removes a bad part, but the machine also has to detect and isolate it.
-- **Bay keying.** How the bays stop a cartridge being fitted in the wrong place.
+- **Blink slot types.** Which of bays 2 to 10 are Blink and which are Blink Net, and how the display cartridge gets its picture signal, which does not travel over PCIe.
+- **Blink power.** Whether every slot needs heavier contacts, so that battery and DC output cartridges can work in any free bay.
+- **Sharing PCIe.** The processor has too few lanes to give every bay its own full-speed path, so some bays must share through the switch.
 - **Cartridge limits.** How much power, heat and data speed one bay can handle. This decides how many AI, storage or battery cartridges fit in one machine.
 - **AI processor.** Which existing chip or module runs the AI. The choice follows from measuring how much memory and speed each AI trader needs.
 - **Market data.** Which data and news sources can replace a commercial terminal, and what their licences allow. The first version uses free or recorded data.
 - **Switching uses.** How a machine changes safely between trading and other AI work, so that the two never run side by side.
 - **Sharing the pool.** How work is divided fairly, and what happens to a trader's running work when a machine fails.
 - **Keeping teams separate.** How one team's strategies and positions stay hidden from other teams on the same tower.
-- **Link and scale.** The link's speed, and how a tower grows past the four machines that one spine joins.
+- **Link and scale.** The link's speed through one Blink slot, and how a tower grows past the four machines that one spine joins.
 
 ## Power
 
@@ -249,6 +282,7 @@ The folders are placeholders for now. Each one says what will go there.
 
 ## What will be measured
 
+- Blink signal quality and error rate at full speed, and after repeated cartridge swaps
 - Human and AI traders per machine, and how response time changes as more are added
 - Trading results on recorded data, including losses and compared with simply holding the market
 - Time from kill-switch edge to order gate closed
