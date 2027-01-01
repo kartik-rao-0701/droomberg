@@ -12,15 +12,23 @@ Droomberg is a small, stackable computer for local AI. One machine is meant to s
 
 ![Animation: four machines stack, their trader screens turn on, one spine slides in, a cartridge is swapped and cables plug into every machine](docs/images/readme/droomberg-animation.webp)
 
-## One machine or four
+## Start with one. Grow when you need.
 
-| Setup | What it is for |
+![Motion graphic: one machine games, runs AI or trades; AI cartridges and a graphics card are added; the stack grows to two, then four machines; a router and a power unit go on top](docs/images/readme/grow.webp)
+
+No step is tied to one task. The owner chooses what the machines do and can change it later.
+
+| | |
 |---|---|
-| **One machine** | A Bloomberg alternative for a small team, or a personal local AI computer |
-| **Four machines, one tower** | A Bloomberg alternative for a whole firm, or one larger local AI computer |
-| **A tower plus one more** | The same tower, with an extra machine on top for storage, routing or backup power |
+| ![One machine](docs/images/readme/grow-1.jpg) | **One machine.** One box for games, small local AI models or trading. It can be a personal computer one day and a small team's trading desk the next. |
+| ![AI cartridges added](docs/images/readme/grow-2.jpg) | **Need more AI? Add AI cartridges.** Each one brings its own small AI processor. They take on AI work beside the main compute, so more models can run at once. |
+| ![Graphics card connected](docs/images/readme/grow-3.jpg) | **Can't leave NVIDIA? Plug your card in.** The Blink cable carries PCIe out to a full-size graphics card in its own powered dock. This is the upgrade for heavy games, and it also helps with rendering and AI. |
+| ![Two machines](docs/images/readme/grow-4.jpg) | **Two machines.** Twice the compute, split as needed: a heavy game on one while the other renders, runs AI or serves more traders. |
+| ![Four machines](docs/images/readme/grow-5.jpg) | **Four machines.** One tower for heavy AI models, large render jobs or the whole trading team of a small firm. The link lets the machines share the work. |
+| ![Router on top](docs/images/readme/grow-6.jpg) | **Add a router.** A machine fitted with network cartridges moves data between machines, storage and desks over faster ports. The compute machines stay free for compute. |
+| ![Power unit on top](docs/images/readme/grow-7.jpg) | **Add a power unit.** Battery and DC output cartridges give more places to power extra equipment, and time to shut down safely in a power cut. |
 
-The hardware is the same in every case. The owner chooses what it does, and can add machines later.
+Most games run on a single machine, so a second one helps by taking over the other work. Splitting one large AI model across machines depends on the speed of the link, which still has to be measured.
 
 ## One machine, any job
 
@@ -73,6 +81,7 @@ The cartridges are custom parts designed for these bays:
 | **Display** | HDMI and USB-C for desk monitors |
 | **Storage** | One solid-state drive that pulls out by its handle |
 | **AI** | One small AI processor with its own air vent |
+| **Blink cable** | Four PCIe lanes out to an external graphics card in its own powered dock |
 | **Precise time** | Satellite clock and timing signals, for accurate trade timestamps |
 | **Battery** | Short backup power |
 | **DC in** | Higher-power input for setups that need more than USB-C |
@@ -222,9 +231,10 @@ These are not settled yet, and each one will be closed in phase 1:
 - **Trusting a cartridge.** Swapping one removes a bad part, but the machine also has to detect and isolate it.
 - **Blink slot types.** Which of bays 2 to 10 are Blink and which are Blink Net, and how the display cartridge gets its picture signal, which does not travel over PCIe.
 - **Blink power.** Whether every slot needs heavier contacts, so that battery and DC output cartridges can work in any free bay.
+- **Blink cable.** How long the cable can be at full speed, and whether a graphics card can be unplugged safely while the machine is on. The first prototype will use standard OCuLink parts, which already carry PCIe over a cable.
 - **Sharing PCIe.** The processor has too few lanes to give every bay its own full-speed path, so some bays must share through the switch.
 - **Cartridge limits.** How much power, heat and data speed one bay can handle. This decides how many AI, storage or battery cartridges fit in one machine.
-- **AI processor.** Which existing chip or module runs the AI. The choice follows from measuring how much memory and speed each AI trader needs.
+- **Main processor.** Which existing chip runs the AI, the trading tools and PC games. The choice follows from measuring how much memory and speed each AI trader needs.
 - **Market data.** Which data and news sources can replace a commercial terminal, and what their licences allow. The first version uses free or recorded data.
 - **Switching uses.** How a machine changes safely between trading and other AI work, so that the two never run side by side.
 - **Sharing the pool.** How work is divided fairly, and what happens to a trader's running work when a machine fails.
@@ -310,7 +320,6 @@ The folders are placeholders for now. Each one says what will go there.
 
 These ideas are outside the first prototype:
 
-- Gaming PC use, if the chosen processor can also run PC games
 - Minimal terminal system driven by short keyboard commands
 - Pre-paired, encrypted connection between tower and rack
 - Signed, verified strategy modules loaded onto the FPGA
@@ -319,5 +328,7 @@ These ideas are outside the first prototype:
 ## Publishing
 
 Only finished and tested work will be added here: documentation, measurements, demos and selected modules. Full board sources and the complete chip logic will remain private.
+
+NVIDIA is a trademark of NVIDIA Corporation. Droomberg is not affiliated with or endorsed by NVIDIA.
 
 © 2026 Kartik Rao. All rights reserved.
