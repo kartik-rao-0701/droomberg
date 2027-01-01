@@ -18,8 +18,65 @@ Droomberg is a small, stackable computer for local AI. One machine is meant to s
 |---|---|
 | **One machine** | A Bloomberg alternative for a small team, or a personal local AI computer |
 | **Four machines, one tower** | A Bloomberg alternative for a whole firm, or one larger local AI computer |
+| **A tower plus one more** | The same tower, with an extra machine on top for storage, routing or backup power |
 
 The hardware is the same in every case. The owner chooses what it does, and can add machines later.
+
+## One machine, any job
+
+Ten bays at the back decide what a machine is. Change the cartridges and the same box does a different job. Its main compute stays inside in every setup.
+
+| Want | Do this |
+|---|---|
+| **More storage?** | Fit storage cartridges and it becomes a NAS for the whole team |
+| **Routing?** | Fit network cartridges and it becomes a router |
+| **More AI?** | Fit AI cartridges beside the main compute |
+| **A trading desk?** | Fit market feeds, precise time and display cartridges |
+| **Backup power?** | Fit battery and DC output cartridges |
+| **A bit of everything?** | Mix them, as far as power and cooling allow |
+
+| AI computer | Trading desk |
+|---|---|
+| ![Rear of a machine set up for AI](docs/images/readme/setup-ai.jpg) | ![Rear of a machine set up for trading](docs/images/readme/setup-trading.jpg) |
+| Five AI cartridges, storage and a fast uplink | Precise time, fibre, screens, AI, storage and battery |
+
+| NAS | Router |
+|---|---|
+| ![Rear of a machine set up as a NAS](docs/images/readme/setup-nas.jpg) | ![Rear of a machine set up as a router](docs/images/readme/setup-router.jpg) |
+| Six storage cartridges, fibre and Ethernet | Ten Ethernet ports, fibre, a fast uplink and Wi-Fi |
+
+| Backup power | |
+|---|---|
+| ![Rear of a machine set up for backup power](docs/images/readme/setup-power.jpg) | Five battery cartridges and six DC outputs. In a power cut, nearby machines get time to save their work and shut down safely |
+
+### Need more? Add a machine on top
+
+Every machine in a tower can be configured the same way, but using the four compute machines for storage or routing would waste them. So they stay on compute, and another machine goes on top for the extra job.
+
+![A tower of four compute machines with a fifth machine on top, set up as a NAS and joined by a short fibre cable](docs/images/readme/tower-plus.jpg)
+
+Here a NAS sits on top of a four-machine tower. The spine joins the four compute machines, and the NAS connects with a short fibre cable. A router or a backup power unit can be added the same way.
+
+### The cartridges
+
+![Twelve Droomberg cartridges in a row, each with its name](docs/images/readme/cartridges.jpg)
+
+The cartridges are custom parts designed for these bays:
+
+| Cartridge | What it adds |
+|---|---|
+| **Ethernet** | Two network ports |
+| **Fibre** | Two fibre modules |
+| **Fast uplink** | One high-speed port to a switch or another rack |
+| **Wi-Fi** | Two antennas for wireless access |
+| **USB-C** | Two ports for accessories |
+| **Display** | HDMI and USB-C for desk monitors |
+| **Storage** | One solid-state drive that pulls out by its handle |
+| **AI** | One small AI processor with its own air vent |
+| **Precise time** | Satellite clock and timing signals, for accurate trade timestamps |
+| **Battery** | Short backup power |
+| **DC in** | Higher-power input for setups that need more than USB-C |
+| **DC out** | Two outputs that power other machines |
 
 ## The idea
 
@@ -75,7 +132,7 @@ Air passes through open-cell metal windows in the side walls, so dust does not s
 
 Connectors wear out, break and can be tampered with. Here every rear connector sits in a removable cartridge, so a damaged or suspect one can be replaced without replacing the machine.
 
-Each machine has ten bays:
+Each machine has ten bays. This is the standard set:
 
 | Bay | Fitted with |
 |---|---|
@@ -133,6 +190,7 @@ These are not settled yet, and each one will be closed in phase 1:
 - **Who may enable live orders.** The method for confirming the operator before orders go live.
 - **Trusting a cartridge.** Swapping one removes a bad part, but the machine also has to detect and isolate it.
 - **Bay keying.** How the bays stop a cartridge being fitted in the wrong place.
+- **Cartridge limits.** How much power, heat and data speed one bay can handle. This decides how many AI, storage or battery cartridges fit in one machine.
 - **AI processor.** Which existing chip or module runs the AI. The choice follows from measuring how much memory and speed each AI trader needs.
 - **Market data.** Which data and news sources can replace a commercial terminal, and what their licences allow. The first version uses free or recorded data.
 - **Switching uses.** How a machine changes safely between trading and other AI work, so that the two never run side by side.
