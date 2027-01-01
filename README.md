@@ -4,30 +4,47 @@
 
 **A hypothetical Bloomberg-style terminal for low-latency trading, designed from the silicon up.**
 
-Four small machines stack into one desk-side tower. Each has one screen and one job. The project covers the whole system: power, boards, chip logic, hardware abstraction layer (HAL) and firmware.
+Four small machines stack into one desk-side tower and work as one shared pool of parallel compute. AI runs locally on the machines and helps many traders trade at once. Adding a machine adds capacity for everyone. The project covers the whole system: power, boards, chip logic, hardware abstraction layer (HAL) and firmware.
 
 > **Status: design stage.** The pictures and animation are 3D renders of the planned hardware. Nothing has been built or measured yet. Finished work will be added as each phase is completed.
 >
 > Droomberg is an independent project. It is not affiliated with or endorsed by Bloomberg L.P.
 
-![Animation: four machines stack, the screens turn on, the link slides in and a cartridge is swapped](docs/images/readme/droomberg-animation.webp)
+![Animation: four machines stack, their trader screens turn on, one spine slides in, a cartridge is swapped and cables plug into every machine](docs/images/readme/droomberg-animation.webp)
 
 ## The idea
 
 Trading desks control very fast automated systems with ordinary computers and software buttons. If the software hangs, so does the stop button.
 
-Droomberg puts the critical path in dedicated hardware. Risk limits and order blocking are designed to keep working even if a display, the host PC or the firmware has crashed.
+Droomberg brings the two sides together. AI runs on local hardware to help each trader, so strategies and data do not have to leave the desk. Every order must still pass through dedicated risk hardware that the AI cannot change or skip. Risk limits and order blocking are designed to keep working even if a display, the host PC or the firmware has crashed.
 
-## Four machines, one job each
+## One pool of compute
 
-| Machine | Screen shows |
+| Idea | How it works |
 |---|---|
-| **A: Latency** | The full spread of response times, including the slow outliers that an average hides |
-| **B: Temperature** | Temperature over time against its limit |
-| **C: Link** | The connection between all four machines |
-| **D: Kill switch** | Whether orders are live or blocked |
+| **Parallel compute** | Every machine serves several traders side by side |
+| **Shared by all traders** | Any trader's work can run on any machine that has room |
+| **Scales by stacking** | A new machine joins through the link and adds its compute to the pool |
+| **Local first** | The AI runs on the tower itself, not on a remote service |
+
+Each front screen shows what that machine is doing: the traders it is serving, how much compute each one is using, and whether orders are live or blocked. The numbers on the screens in these pictures are examples, not measurements.
 
 The screens only display. They are isolated from the risk path, so a frozen screen cannot affect order blocking.
+
+## Trading inside limits
+
+The AI can send orders for a trader, but only inside limits set by people.
+
+```text
+  Traders (any machine) ->  FPGA risk checks  ->  order gate  ->  exchange
+                                                      ^
+                                                 kill switch
+```
+
+- Every order takes this path. There is no route around it.
+- Limits apply to each trader and to the whole tower.
+- The AI cannot change its own limits, reopen the gate or override a kill.
+- The AI helps decide what to trade. It is far slower than the FPGA, so it stays out of the fastest path.
 
 | Front | Side |
 |---|---|
@@ -37,7 +54,7 @@ Air passes through open-cell metal windows in the side walls, so dust does not s
 
 ## Swap a cartridge, not the machine
 
-![Rear of the tower with the link, covers and cartridges](docs/images/readme/tower-rear.jpg)
+![Rear of the tower: one spine joins all four machines, and each machine has its own fibre, network and power cables](docs/images/readme/tower-rear.jpg)
 
 Connectors wear out, break and can be tampered with. Here every rear connector sits in a removable cartridge, so a damaged or suspect one can be replaced without replacing the machine.
 
@@ -45,30 +62,31 @@ Each machine has ten bays:
 
 | Bay | Fitted with |
 |---|---|
-| 1 | Link cartridge, joined to its neighbours by a flexible section to form one spine |
+| 1 | The link: one permanent spine with flexible sections, inserted into all four machines in a single push. Closed with a cover when a machine is used alone |
 | 2 to 6 | Free, closed with pull-out covers |
 | 7 | Fibre |
 | 8 | Two USB-C ports |
 | 9 | Ethernet |
 | 10 | USB-C power |
 
-![One machine with its four standard cartridges laid out](docs/images/readme/unit-rear.jpg)
+![Rear of one machine with its cartridges inserted](docs/images/readme/unit-rear.jpg)
 
 ## Inside
 
 | Part | Role |
 |---|---|
+| **Trader compute** | Runs each trader's AI in parallel and shares work between machines over the link |
 | **Reflex side (FPGA)** | Pre-trade risk checks, order gate, kill latch, latency timestamps |
 | **Control side (microcontroller)** | Manages power and health, talks to the host and the FPGA |
 | **Visual side (separate processor)** | Drives the screens. It can fail without affecting risk control |
 | **Power** | Multi-rail supply with sequencing, monitoring and fault logging, built on Infineon power devices |
 
-The tower is for control and monitoring. The time-critical trading path belongs in a rack close to the exchange, because distance alone makes a desk too slow.
+The tower runs the AI, control and monitoring. The time-critical trading path belongs in a rack close to the exchange, because distance alone makes a desk too slow.
 
 ```text
   Desk                                     Rack near the exchange
   +-----------------------------+          +---------------------------+
-  | Droomberg tower             |          | FPGA                      |
+  | Droomberg tower: traders' AI|          | FPGA                      |
   |                             |  secure  |  risk checks -> order gate|--> exchange
   | Microcontroller + FPGA      |<-------->|  kill latch, timestamps   |
   | Screens (isolated)          |   link   |                           |
@@ -91,11 +109,17 @@ If the link is lost, the rack side must move to a safe state by itself. The firs
 
 These are not settled yet, and each one will be closed in phase 1:
 
-- **How a kill is triggered.** Machine D shows the kill state. The physical control that triggers it, and its direct wiring to the FPGA, still has to be designed.
+- **How a kill is triggered.** Every screen shows whether orders are live or blocked. The physical control that triggers it, and its direct wiring to the FPGA, still has to be designed.
+- **A kill from the desk.** How a kill reaches the rack quickly and safely when the two are far apart.
+- **The cancel path.** How resting orders are cancelled once the optical transmitter is off.
+- **Power input.** Whether one USB-C port, which can carry 240 W at most, is enough for a machine running AI for several traders.
 - **Who may enable live orders.** The method for confirming the operator before orders go live.
 - **Trusting a cartridge.** Swapping one removes a bad part, but the machine also has to detect and isolate it.
 - **Bay keying.** How the bays stop a cartridge being fitted in the wrong place.
-- **Hardware split.** Which boards sit in which of the four machines.
+- **AI processor.** Which chip runs the AI, how much memory each machine needs and how many traders it can serve.
+- **Sharing the pool.** How work is divided fairly, and what happens to a trader's running work when a machine fails.
+- **Keeping traders separate.** How one trader's strategy and positions stay hidden from other traders.
+- **Link and scale.** The link's speed, and how a tower grows past the four machines that one spine joins.
 
 ## Power
 
@@ -105,7 +129,7 @@ Planned work:
 
 - Power budget for every rail, with margins
 - Power-up and power-down sequencing for the FPGA
-- Input protection: reverse polarity, surge, inrush and overcurrent
+- Input protection: overvoltage, surge, inrush, overcurrent and reverse current
 - Voltage, current and temperature monitoring, with fault logging
 - Bench tests: ripple, load steps, efficiency and thermal behaviour
 
@@ -116,7 +140,7 @@ Firmware comes first, then the HAL, then the chip. Firmware is developed against
 | Phase | Work | Done when |
 |---|---|---|
 | **1. Requirements** | System requirements, fault list, interfaces, register map | Every requirement has a planned test |
-| **2. Firmware** | Kill input handling, state machine, health monitoring, logging | Passes all tests against the simulated chip, including injected faults |
+| **2. Firmware** | Kill status and reset requests, state machine, health monitoring, logging | Passes all tests against the simulated chip, including injected faults |
 | **3. HAL** | Clean layer between firmware and hardware registers | The same firmware runs on the simulated chip and on a real board |
 | **4. Chip logic** | Kill latch, risk checks, order gate, timestamps | Passes simulation and formal checks, and replaces the simulated chip |
 | **5. FPGA prototype** | Logic running on a development board | Kill and risk-check latency measured on real hardware |
@@ -134,7 +158,7 @@ The folders are placeholders for now. Each one says what will go there.
 |---|---|---|
 | [`docs/`](docs/) | 1 | System requirements, fault list, interfaces and register map. |
 | [`docs/images/`](docs/images/) | all | Hero image, renders, block diagrams, photos and measurement plots. |
-| [`firmware/`](firmware/) | 2 | Kill input handling, state machine, health monitoring and fault logging. |
+| [`firmware/`](firmware/) | 2 | Kill status and reset requests, state machine, health monitoring and fault logging. |
 | [`hal/`](hal/) | 3 | The layer between firmware and hardware registers. The same firmware runs on the simulated chip and on a real board. |
 | [`rtl/`](rtl/) | 4 | Kill latch, risk checks, order gate and timestamps. Selected finished modules only. |
 | [`sim/`](sim/) | 2 and 4 | Simulated chip, test benches, fault injection and formal checks. |
@@ -150,6 +174,7 @@ The folders are placeholders for now. Each one says what will go there.
 - Time from kill-switch edge to order gate closed
 - Time from kill-switch edge to optical transmitter off
 - Delay added by the risk checks
+- Traders served per machine, and how throughput changes from one machine to four
 - Behaviour with the host crashed, firmware hung, link lost and power removed
 - Temperature of each machine alone and inside the full stack
 - Power rail ripple, load response and temperature
@@ -160,6 +185,7 @@ The folders are placeholders for now. Each one says what will go there.
 |---|---|
 | Scope is too large for one person | Finish the kill and risk path first. Everything else depends on it |
 | High-speed PCB layout is difficult | Prove the logic on a development board before designing one |
+| The AI makes a bad decision | Hardware limits on every order, simulated trading only, and a kill that the AI cannot override |
 | Stacked machines heat each other | Simulate airflow, then test the full stack under load |
 | Custom board costs | Order only after design review and power simulation |
 | Real exchange access is expensive and regulated | Use simulated and recorded market data. No live trading |
