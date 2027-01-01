@@ -1,8 +1,8 @@
-# AI trading desk
+# Trading desk
 
 **Phase:** 1  
 **Status:** planned, nothing published yet
 
-The group of AI traders: roles, rules, test data and results.
+The trading desk for human and AI traders: screens, AI roles, rules, test data and results.
 
 See the [project plan](../README.md).

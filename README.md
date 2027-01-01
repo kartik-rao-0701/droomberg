@@ -2,9 +2,9 @@
 
 # Droomberg
 
-**A hypothetical Bloomberg alternative that runs its own AI trading desk, designed from the silicon up.**
+**A hypothetical Bloomberg alternative where people and AI models trade side by side, designed from the silicon up.**
 
-Droomberg is a small, stackable computer for local AI. One machine is meant to serve a small trading team. Four machines join into one tower for a whole firm, or work as one larger local AI computer. The project covers the whole system: AI trading desk, power, boards, chip logic, hardware abstraction layer (HAL) and firmware.
+Droomberg is a small, stackable computer for local AI. One machine is meant to serve a small trading team. Four machines join into one tower for a whole firm, or work as one larger local AI computer. The project covers the whole system: trading software, local AI, power, boards, chip logic, hardware abstraction layer (HAL) and firmware.
 
 > **Status: design stage.** The pictures and animation are 3D renders of the planned hardware. Nothing has been built or measured yet. Finished work will be added as each phase is completed.
 >
@@ -23,15 +23,15 @@ The hardware is the same in every case. The owner chooses what it does, and can 
 
 ## The idea
 
-A trading terminal shows people information and leaves the work to them. Droomberg is designed to do part of that work. A group of AI traders runs directly on the machine and works together like a human desk:
+Human traders and AI models share the same desk. Each can trade alone, or they can work together:
 
-| Role | Job |
+| Who trades | How it works |
 |---|---|
-| **Researchers** | Read news, filings and prices, and suggest ideas |
-| **Traders** | Turn ideas into orders |
-| **Risk manager** | Questions every trade and can refuse it |
-| **Head trader** | Settles disagreements and divides the capital |
-| **People** | Set the goals and the limits, and can stop everything |
+| **People** | See markets, news and positions, and place their own orders, with or without help from the AI |
+| **AI models** | Trade by themselves, alone or as a group with roles such as research, trading and risk |
+| **Both together** | The AI suggests and a person decides, or a person sets the goal and the AI carries it out |
+
+People set the limits and can stop everything. Every order, human or AI, passes the same risk checks.
 
 Because the AI runs locally, a team's strategies and research do not have to leave its own machines. When it is not trading, the same hardware can run other local AI work.
 
@@ -39,21 +39,21 @@ Because the AI runs locally, a team's strategies and research do not have to lea
 
 | Idea | How it works |
 |---|---|
-| **Parallel compute** | Every machine runs several AI traders side by side |
+| **Parallel compute** | Every machine serves several traders side by side, human and AI |
 | **Shared by all traders** | Any trader's work can run on any machine that has room |
 | **Scales by stacking** | A new machine joins through the link and adds its compute to the pool |
 | **Local first** | The AI runs on the machines themselves, not on a remote service |
 
-Each front screen shows what that machine is doing: the AI traders it is running, how much compute each one is using, and whether orders are live or blocked. The numbers on the screens in these pictures are examples, not measurements.
+Each front screen shows what that machine is doing: the traders it is serving, human or AI, how much compute each one is using, and whether orders are live or blocked. The numbers on the screens in these pictures are examples, not measurements.
 
 The screens only display. They are isolated from the risk path, so a frozen screen cannot affect order blocking.
 
 ## Trading inside limits
 
-AI traders can send orders, but only inside limits set by people. A separate hardware check has the last word, because AI can make mistakes.
+Human and AI traders can both send orders, but only inside set limits. A separate hardware check has the last word, because people and AI both make mistakes.
 
 ```text
-  AI traders            ->  FPGA risk checks  ->  order gate  ->  exchange
+  Human and AI traders  ->  FPGA risk checks  ->  order gate  ->  exchange
                                                       ^
                                                  kill switch
 ```
@@ -61,7 +61,7 @@ AI traders can send orders, but only inside limits set by people. A separate har
 - Every order takes this path. There is no route around it.
 - Limits apply to each trader and to the whole tower.
 - The AI cannot change its own limits, reopen the gate or override a kill.
-- The AI decides what to trade. It is far slower than the FPGA, so it stays out of the fastest path.
+- People and AI decide what to trade. Both are far slower than the FPGA, so they stay out of the fastest path.
 
 | Front | Side |
 |---|---|
@@ -92,7 +92,7 @@ Each machine has ten bays:
 
 | Part | Role |
 |---|---|
-| **AI compute** | Runs the AI traders in parallel and shares work between machines over the link |
+| **Main compute** | Runs the traders' tools and the AI models in parallel and shares work between machines over the link |
 | **Reflex side (FPGA)** | Pre-trade risk checks, order gate, kill latch, latency timestamps |
 | **Control side (microcontroller)** | Manages power and health, talks to the host and the FPGA |
 | **Visual side (separate processor)** | Drives the screens. It can fail without affecting risk control |
@@ -103,7 +103,7 @@ The tower runs the AI, control and monitoring. The time-critical trading path be
 ```text
   Desk                                     Rack near the exchange
   +-----------------------------+          +---------------------------+
-  | Droomberg tower: AI traders |          | FPGA                      |
+  | Droomberg: people and AI    |          | FPGA                      |
   |                             |  secure  |  risk checks -> order gate|--> exchange
   | Microcontroller + FPGA      |<-------->|  kill latch, timestamps   |
   | Screens (isolated)          |   link   |                           |
@@ -154,11 +154,11 @@ Planned work:
 
 ## Build plan
 
-The AI trading desk comes first, because it shows what the hardware must deliver. Then come firmware, the HAL and the chip logic. Firmware is developed against a simulated chip, so it can be tested before any hardware exists.
+The trading desk software comes first, because it shows what the hardware must deliver. Then come firmware, the HAL and the chip logic. Firmware is developed against a simulated chip, so it can be tested before any hardware exists.
 
 | Phase | Work | Done when |
 |---|---|---|
-| **1. AI desk and requirements** | A group of AI traders on recorded market data. System requirements, fault list, interfaces, register map | The number of AI traders one machine can run is measured, and every requirement has a planned test |
+| **1. Trading desk and requirements** | Human and AI traders on recorded market data. System requirements, fault list, interfaces, register map | The number of traders one machine can serve is measured, and every requirement has a planned test |
 | **2. Firmware** | Kill status and reset requests, state machine, health monitoring, logging | Passes all tests against the simulated chip, including injected faults |
 | **3. HAL** | Clean layer between firmware and hardware registers | The same firmware runs on the simulated chip and on a real board |
 | **4. Chip logic** | Kill latch, risk checks, order gate, timestamps | Passes simulation and formal checks, and replaces the simulated chip |
@@ -177,7 +177,7 @@ The folders are placeholders for now. Each one says what will go there.
 |---|---|---|
 | [`docs/`](docs/) | 1 | System requirements, fault list, interfaces and register map. |
 | [`docs/images/`](docs/images/) | all | Hero image, renders, block diagrams, photos and measurement plots. |
-| [`desk/`](desk/) | 1 | The AI trading desk: roles, rules, test data and results. |
+| [`desk/`](desk/) | 1 | The trading desk for human and AI traders: screens, AI roles, rules, test data and results. |
 | [`firmware/`](firmware/) | 2 | Kill status and reset requests, state machine, health monitoring and fault logging. |
 | [`hal/`](hal/) | 3 | The layer between firmware and hardware registers. The same firmware runs on the simulated chip and on a real board. |
 | [`rtl/`](rtl/) | 4 | Kill latch, risk checks, order gate and timestamps. Selected finished modules only. |
@@ -191,7 +191,7 @@ The folders are placeholders for now. Each one says what will go there.
 
 ## What will be measured
 
-- AI traders per machine, and how response time changes as more are added
+- Human and AI traders per machine, and how response time changes as more are added
 - Trading results on recorded data, including losses and compared with simply holding the market
 - Time from kill-switch edge to order gate closed
 - Time from kill-switch edge to optical transmitter off
